@@ -1,0 +1,130 @@
+name: "Login Test Suite"
+baseUrl: "https://example.com"
+parameters:
+  username: "testuser@example.com"
+  password: "SecurePass123"
+defaultPath: "login_happy_path"
+paths:
+  - name: "login_happy_path"
+    description: "Successful login with valid credentials"
+    tags: ["smoke", "happy-path"]
+    steps:
+      - action: navigate
+        url: "{{baseUrl}}/login"
+        description: "Navigate to login page"
+        wait:
+          type: network-idle
+          timeout: 5000
+        assertion:
+          type: element-exists
+          selector:
+            dataTestId: "login-form"
+          timeout: 3000
+
+      - action: type
+        selector:
+          dataTestId: "email-input"
+          id: "email"
+          xpathRelative: "//input[@name='email']"
+        text: "{{username}}"
+        clearBefore: true
+        description: "Enter email address"
+
+      - action: type
+        selector:
+          dataTestId: "password-input"
+          id: "password"
+          xpathRelative: "//input[@name='password']"
+        text: "{{password}}"
+        clearBefore: true
+        description: "Enter password"
+
+      - action: click
+        selector:
+          dataTestId: "login-submit"
+          xpathRelative: "//button[@type='submit']"
+        description: "Click login button"
+        wait:
+          type: navigation
+          timeout: 10000
+        assertion:
+          type: element-exists
+          selector:
+            dataTestId: "dashboard"
+          timeout: 5000
+
+      - action: wait
+        config:
+          type: network-idle
+          timeout: 3000
+        description: "Wait for dashboard to fully load"
+        assertion:
+          type: text-matches
+          selector:
+            dataTestId: "welcome-message"
+          text: "Welcome"
+          mode: contains
+
+  - name: "login_invalid_credentials"
+    description: "Login attempt with wrong password"
+    tags: ["negative"]
+    steps:
+      - action: navigate
+        url: "{{baseUrl}}/login"
+        description: "Navigate to login page"
+        wait:
+          type: network-idle
+          timeout: 5000
+
+      - action: type
+        selector:
+          dataTestId: "email-input"
+        text: "{{username}}"
+        clearBefore: true
+
+      - action: type
+        selector:
+          dataTestId: "password-input"
+        text: "wrongpassword"
+        clearBefore: true
+
+      - action: click
+        selector:
+          dataTestId: "login-submit"
+        description: "Click login with wrong password"
+        assertion:
+          type: element-exists
+          selector:
+            dataTestId: "error-message"
+          timeout: 3000
+
+      - action: wait
+        config:
+          type: delay
+          duration: 500
+        assertion:
+          type: text-matches
+          selector:
+            dataTestId: "error-message"
+          text: "Invalid credentials"
+          mode: contains
+
+  - name: "login_empty_fields"
+    description: "Login attempt with empty fields shows validation"
+    tags: ["negative", "validation"]
+    steps:
+      - action: navigate
+        url: "{{baseUrl}}/login"
+        wait:
+          type: network-idle
+          timeout: 5000
+
+      - action: click
+        selector:
+          dataTestId: "login-submit"
+        description: "Click submit without filling fields"
+        assertion:
+          type: element-exists
+          selector:
+            dataTestId: "field-error"
+          timeout: 2000

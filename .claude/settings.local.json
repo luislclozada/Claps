@@ -1,0 +1,12 @@
+{
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "github",
+    "chrome"
+  ],
+  "permissions": {
+    "allow": [
+      "Bash(npm run build:extension:*)"
+    ]
+  }
+}
